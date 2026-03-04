@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Car Marketplace — UML Class Diagram</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600&family=Syne:wght@400;600;700;800&display=swap');
+
+  :root {
+    --bg: #070910;
+    --surface: #0d1117;
+    --border: #1e2a38;
+    --text: #c9d1d9;
+    --muted: #586374;
+    --accent: #58a6ff;
+
+    --cls-address:   #00bfa5;
+    --cls-user:      #5c6bc0;
+    --cls-buyer:     #29b6f6;
+    --cls-seller:    #26c6da;
+    --cls-admin:     #ef5350;
+    --cls-features:  #66bb6a;
+    --cls-vehicle:   #ab47bc;
+    --cls-car:       #ec407a;
+    --cls-listing:   #ffa726;
+    --cls-message:   #ff7043;
+    --cls-filter:    #78909c;
+    --cls-market:    #42a5f5;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── Header ── */
+  header {
+    text-align: center;
+    padding: 36px 24px 24px;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, #0d1525 0%, var(--bg) 100%);
+    position: relative;
+  }
+  header::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 60% 80% at 50% -20%, rgba(88,166,255,.08), transparent);
+    pointer-events: none;
+  }
+  header h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(20px, 4vw, 32px);
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    color: #fff;
+  }
+  header h1 span { color: var(--accent); }
+  header p {
+    margin-top: 6px;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+
+  /* ── Legend ── */
+  .legend {
+    display: flex; flex-wrap: wrap; gap: 16px;
+    justify-content: center;
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .leg { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--muted); }
+  .leg-sym { font-size: 16px; line-height: 1; }
+  .leg span { color: var(--text); }
+
+  /* ── Canvas wrapper ── */
+  .canvas-wrap {
+    position: relative;
+    width: 100%;
+    overflow: auto;
+    padding: 40px 24px 60px;
+  }
+
+  .diagram {
+    position: relative;
+    width: 1320px;
+    min-height: 1100px;
+    margin: 0 auto;
+  }
+
+  /* ── SVG arrows layer ── */
+  .arrows-svg {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    overflow: visible;
+  }
+
+  /* ── Class box ── */
+  .cls {
+    position: absolute;
+    width: 210px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    box-shadow: 0 4px 24px rgba(0,0,0,.5);
+    overflow: hidden;
+    transition: transform .2s, box-shadow .2s;
+    cursor: default;
+  }
+  .cls:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 40px rgba(0,0,0,.7);
+    z-index: 10;
+  }
+
+  /* colored top bar */
+  .cls-top {
+    padding: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .cls-stereotype {
+    text-align: center;
+    font-size: 9px;
+    padding: 4px 8px 0;
+    color: #fff8;
+    letter-spacing: .5px;
+    font-style: italic;
+  }
+  .cls-name {
+    text-align: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    padding: 4px 10px 8px;
+    color: #fff;
+  }
+
+  /* sections */
+  .cls-section {
+    border-top: 1px solid var(--border);
+    padding: 6px 0 4px;
+  }
+  .cls-section-label {
+    font-size: 8px;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 0 10px 4px;
+  }
+  .cls-row {
+    font-size: 9.5px;
+    padding: 1.5px 10px;
+    line-height: 1.5;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: #9dacbc;
+  }
+  .cls-row.static-r  { color: #ffd54f; text-decoration: underline; }
+  .cls-row.const-r   { color: #ef9a9a; }
+  .cls-row.public-r  { color: #a5d6a7; }
+  .cls-row.abstract-r{ font-style: italic; color: #ce93d8; }
+  .cls-row.comp-r    { color: #ef9a9a; }
+  .cls-row.agg-r     { color: #ce93d8; }
+
+  /* ── relationship panel ── */
+  .rel-panel {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 0 24px 60px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 14px;
+  }
+  .rel-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    border-left: 3px solid;
+  }
+  .rel-card h3 { font-family: 'Syne', sans-serif; font-size: 12px; font-weight: 700; margin-bottom: 8px; }
+  .rel-entry { font-size: 10.5px; color: var(--muted); margin: 4px 0; line-height: 1.5; }
+  .rel-entry b { color: var(--text); }
+
+  .section-heading {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px; font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    max-width: 1320px; margin: 0 auto 16px;
+    padding: 0 24px;
+  }
+  .section-heading-wrap { padding: 32px 0 0; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🚗 Car Marketplace <span>UML Class Diagram</span></h1>
+  <p>C++ OOP · 12 Classes · PakWheels Style</p>
+</header>
+
+<div class="legend">
+  <div class="leg"><span class="leg-sym">▷</span><span>Inheritance (is-a)</span></div>
+  <div class="leg"><span class="leg-sym" style="color:#ef5350">◆</span><span>Composition (owns)</span></div>
+  <div class="leg"><span class="leg-sym" style="color:#ab47bc">◇</span><span>Aggregation (uses)</span></div>
+  <div class="leg"><span class="leg-sym" style="color:#ffd54f">—</span><span>static member</span></div>
+  <div class="leg"><span class="leg-sym" style="color:#ef9a9a">—</span><span>const member</span></div>
+  <div class="leg"><span class="leg-sym" style="color:#ce93d8">—</span><span>aggregation ref</span></div>
+</div>
+
+<div class="canvas-wrap">
+<div class="diagram" id="diagram">
+
+<!-- SVG ARROWS -->
+<svg class="arrows-svg" id="arrows"></svg>
+
+<!-- CLASS BOXES — positioned absolutely -->
+
+<!-- 1. Address -->
+<div class="cls" id="c-address" style="left:30px; top:30px;">
+  <div class="cls-top" style="background:linear-gradient(135deg,#00695c,#00897b)">
+    <div class="cls-stereotype">«value object»</div>
+    <div class="cls-name">Address</div>
+  </div>
+  <div class="cls-section">
+    <div class="cls-section-label">attributes</div>
+    <div class="cls-row">- street : string</div>
+    <div class="cls-row">- city : string</div>
+    <div class="cls-row">- province : string</div>
+    <div class="cls-row">- country : string</div>
+    <div class="cls-row">- postalCode : string</div>
+  </div>
+  <div class="cls-section">
+    <div class="cls-section-label">methods</div>
+    <div class="cls-row public-r">+ display() : void</div>
+    <div class="cls-row public-r">+ isSameCity(Address) : bool</div>
+    <div class="cls-row public-r">+ updateCity(string) : void</div>
+    <div class="cls-row public-r">+ getFullAddress() : string</div>
+  </div>
+</div>
+
+<!-- 2. User (abstract) -->
+<div class="cls" id="c-user" style="left:290px; top:30px; width:225px;">
+  <div class="cls-top" style="background:linear-gradient(135deg,#283593,#3949ab)">
+    <div class="cls-stereotype">«abstract»</div>
+    <div class="cls-name">User</div>
+  </div>
+  <div class="cls-section">
+    <div class="cls-section-label">attributes</div>
+    <div class="cls-row">- userID : int</div>
+    <div class="cls-row">- name : string</div>
+    <div class="cls-row">- email : string</div>
+    <div class="cls-row">- phone : string</div>
+    <div class="cls-row">- passwordHash : string</div>
+    <div class="cls-row comp-r">◆ address : Address</div>
+    <div class="cls-row static-r">~ totalUsers : int</div>
+    <div class="cls-row static-r">~ nextUserID : int</div>
+  </div>
+  <div class="cls-section">
+    <div class="cls-section-label">methods</div>
+    <div class="cls-row public-r">+ displayProfile() : void</div>
+    <div class="cls-row public-r">+ verifyPassword(string) : bool</div>
+    <div class="cls-row public-r">+ updatePhone(string) : void</div>
+    <div class="cls-row abstract-r">+ getUserType() : string {abstract}</div>
+    <div class="cls-row static-r">+ getTotalUsers() : int {static}</div>
+  </div>
+</div>
+
+<!-- 3. Buyer -->
+<div class="cls" id="c-buyer" style="left:30px; top:400px; width:215px;">
+  <div class="cls-top" style="background:linear-gradient(135deg,#01579b,#0277bd)">
+    <div class="cls-stereotype">«extends User»</div>
+    <div class="cls-name">Buyer</div>
+  </div>
+  <div class="cls-section">
+    <div class="cls-section-label">attributes</div>
+    <div class="cls-row">- favorites[20] : int</div>
+    <div class="cls-row">- favCount : int</div>
+    <div class="cls-row agg-r">◇ inbox[50] : Message</div>
+    <div class="cls-row">- inboxCount : int</div>
+    <div class="cls-row">- membershipLevel : string</div>
+    <div class="cls-row">- budget : double</div>
+  </div>
+  <div class="cls-section">
+    <div class="cls-section-label">methods</div>
+    <div class="cls-row public-r">+ saveFavorite(int) : void</div>
+    <div class="cls-row public-r">+ removeFavorite(int) : bool</div>
+    <div class="cls-row public-r">+ receiveMessage(Message) : void</div>
+    <div class="cls-row public-r">+ displayFavorites() : void</div>
+    <div class="cls-row public-r">+ displayInbox() : void</div>
+  </div>
+</div>
+
+<!-- 4. Seller -->
+<div class="cls" id="c-seller" style="left:290px; top:400px; width:215px;">
+  <div class="cls-top" style="background:linear-gradient(135deg,#00575d,#00838f)">
+    <div class="cls-stereotype">«extends User»</div>
+    <div class="cls-name">Seller</div>
+  </div>
+  <div class="cls-section">
+    <div class="cls-section-label">attributes</div>
+    <div class="cls-row">- myListingIDs[50] : int</div>
+    <div class="cls-row">- listingCount : int</div>
+    <div class="cls-row">- shopName : string</div>
+    <div class="cls-row">- rating : double</div>
+    <div class="cls-row">- totalSales : int</div>
+  </div>
+  <div class="cls-section">
+    <div class="cls-section-label">methods</div>
+    <div class="cls-row public-r">+ addListingID(int) : void</div>
+    <div class="cls-row public-r">+ removeListingID(int) : bool</div>
+    <div class="cls-row public-r">+ incrementSales() : void</div>
+    <div class="cls-row public-r">+ isTrustedSeller() : bool</div>
+  </div>
+</div>
+
+<!-- 5. Admin -->
+<div class="cls" id="c-admin" style="left:560px; top:400px; width:215px;">
+  <div class="cls-top" style="background:linear-gradient(135deg,#7f0000,#c62828)">
+    <div class="cls-stereotype">«extends User»</div>
+    <div class="cls-name">Admin</div>
+  </div>
+  <div class="cls-section">
+    <div class="cls-section-label">attributes</div>
+    <div class="cls-row">- adminLevel : string</div>
+    <div class="cls-row">- approvedCount : int</div>
+    <div class="cls-row">- removedCount : int</div>
+    <div class="cls-row">- department : string</div>
+    <div class="cls-row">- canBanUsers : bool</div>
+  </div>
+  <div class="cls-section">
+    <div class="cls-section-label">methods</div>
+    <div class="cls-row public-r">+ approveListing(Listing&) : void</div>
+    <div class="cls-row public-r">+ removeListing(Listing&) : void</div>
+    <div class="cls-row public-r">+ banUser(User&) : void</div>
+    <div class="cls-row public-r">+ generateReport() : void</div>
+  </div>
+</div>
+
+<!-- 6. CarFeatures -->
+<div class="cls" id="c-features" style="left:830px; top:30px;">
+  <div class="cls-top" style="background:linear-gradient(135deg,#1b5e20,#2e7d32)">
+    <div class="cls-stereotype">«value object»</div>
+    <div class="cls-name">CarFeatures</div>
+  </div>
+  <div class="cls-section">
+    <div class="cls-section-label">attributes</div>
+    <div class="cls-row">- hasAC : bool</div>
+    <div class="cls-row">- hasSunroof : bool</div>
+    <div class="cls-row">- hasNavigation : bool</div>
+    <div class="cls-row">- hasLeatherSeats : bool</div>
+    <div class="cls-row">- hasBackupCamera : bool</div>
+  </div>
+  <div class="cls-section">
+    <div class="cls-section-label">methods</div>
+    <div class="cls-row public-r">+ display() : void</div>
+    <div class="cls-row public-r">+ countFeatures() : int</div>
+    <div class="cls-row public-r">+ isPremium() : bool</div>
+    <div class="cls-row public-r">+ enableAll() : void</div>
+  </div>
+</div>
+
+<!-- 7. Vehicle (abstract) -->
+<div class="cls" id="c-vehicle" style="left:1080px; top:30px; width:220px;">
+  <div class="cls-top" style="background:linear-gradient(135deg,#4a0072,#6a1b9a)">
+    <div class="cls-stereotype">«abstract»</div>
+    <div class="cls-name">Vehicle</div>
+  </div>
+  <div class="cls-section">
+    <div class="cls-section-label">attributes</div>
+    <div class="cls-row">- vehicleID : int</div>
+    <div class="cls-row">- brand : string</div>
+    <div class="cls-row">- model : string</div>
+    <div class="cls-row">- year : int</div>
+    <div class="cls-row">- price : double</div>
+    <div class="cls-row">- mileage : int</div>
+    <div class="cls-row comp-r">◆ features : CarFeatures</div>
+    <div class="cls-row static-r">~ vehicleCounter : int</div>
+    <div class="cls-row const-r">~ MIN_YEAR = 1980 {const}</div>
+    <div class="cls-row const-r">~ MAX_MILEAGE = 500000 {const}</div>
+  </div>
+  <div class="cls-section">
+    <div class="cls-section-label">methods</div>
+    <div class="cls-row public-r">+ displayInfo() : void</div>
+    <div class="cls-row public-r">+ getAge() : int {const}</div>
+    <div class="cls-row public-r">+ isValidYear() : bool {const}</div>
+    <div class="cls-row public-r">+ applyDiscount(double) : void</div>
+    <div class="cls-row abstract-r">+ getVehicleType() : string {abstract}</div>
+    <div class="cls-row static-r">+ getVehicleCounter() : int {static}</div>
+  </div>
+</div>
+
+<!-- 8. Car -->
+<div class="cls" id="c-car" style="left:1080px; top:440px; width:220px;">
+  <div class="cls-top" style="background:linear-gradient(135deg,#880e4f,#ad1457)">
+    <div class="cls-stereotype">«extends Vehicle»</div>
+    <div class="cls-name">Car</div>
+  </div>
+  <div class="cls-section">
+    <div class="cls-section-label">attributes</div>
+    <div class="cls-row">- doors : int</div>
+    <div class="cls-row">- transmission : string</div>
+    <div class="cls-row">- fuelType : string</div>
+    <div class="cls-row">- color : string</div>
+    <div class="cls-row">- condition : string</div>
+    <div class="cls-row const-r">- TIRE_COUNT = 4 {const}</div>
+  </div>
+  <div class="cls-section">
+    <div class="cls-section-label">methods</div>
+    <div class="cls-row public-r">+ displayInfo() : void {override}</div>
+    <div class="cls-row public-r">+ isAutomatic() : bool</div>
+    <div class="cls-row public-r">+ isEcoFriendly() : bool</div>
+    <div class="cls-row public-r">+ estimateResaleValue() : double</div>
+    <div class="cls-row public-r">+ getVehicleType() : string</div>
+  </div>
+</div>
+
+<!-- 9. Listing -->
+<div class="cls" id="c-listing" style="left:830px; top:440px; width:215px;">
+  <div class="cls-top" style="background:linear-gradient(135deg,#7c3e00,#e65100)">
+    <div class="cls-stereotype">«entity»</div>
+    <div class="cls-name">Listing</div>
+  </div>
+  <div class="cls-section">
+    <div class="cls-section-label">attributes</div>
+    <div class="cls-row">- listingID : int</div>
+    <div class="cls-row comp-r">◆ car : Car</div>
+    <div class="cls-row agg-r">◇ seller : User*</div>
+    <div class="cls-row">- description : string</div>
+    <div class="cls-row">- postedDate : string</div>
+    <div class="cls-row">- isApproved : bool</div>
+    <div class="cls-row">- isActive : bool</div>
+    <div class="cls-row static-r">~ listingCounter : int</div>
+    <div class="cls-row const-r">~ MAX_PHOTOS = 10 {const}</div>
+  </div>
+  <div class="cls-section">
+    <div class="cls-section-label">methods</div>
+    <div class="cls-row public-r">+ display() : void</div>
+    <div class="cls-row public-r">+ approveListing() : void</div>
+    <div class="cls-row public-r">+ deactivate() : void</div>
+    <div class="cls-row public-r">+ matchesFilter(...) : bool {const}</div>
+    <div class="cls-row public-r">+ matchesBrand(string) : bool {const}</div>
+  </div>
+</div>
+
+<!-- 10. Message -->
+<div class="cls" id="c-message" style="left:30px; top:780px; width:210px;">
+  <div class="cls-top" style="background:linear-gradient(135deg,#4e1c00,#bf360c)">
+    <div class="cls-stereotype">«entity»</div>
+    <div class="cls-name">Message</div>
+  </div>
+  <div class="cls-section">
+    <div class="cls-section-label">attributes</div>
+    <div class="cls-row">- messageID : int</div>
+    <div class="cls-row agg-r">◇ senderID : int</div>
+    <div class="cls-row agg-r">◇ receiverID : int</div>
+    <div class="cls-row">- content : string</div>
+    <div class="cls-row">- timestamp : string</div>
+    <div class="cls-row">- isRead : bool</div>
+    <div class="cls-row static-r">~ msgCounter : int</div>
+  </div>
+  <div class="cls-section">
+    <div class="cls-section-label">methods</div>
+    <div class="cls-row public-r">+ display() : void</div>
+    <div class="cls-row public-r">+ markAsRead() : void</div>
+    <div class="cls-row public-r">+ isFromSender(int) : bool</div>
+    <div class="cls-row public-r">+ reply(...) : void</div>
+    <div class="cls-row static-r">+ getMsgCounter() : int {static}</div>
+  </div>
+</div>
+
+<!-- 11. SearchFilter -->
+<div class="cls" id="c-filter" style="left:560px; top:780px; width:215px;">
+  <div class="cls-top" style="background:linear-gradient(135deg,#263238,#37474f)">
+    <div class="cls-stereotype">«utility»</div>
+    <div class="cls-name">SearchFilter</div>
+  </div>
+  <div class="cls-section">
+    <div class="cls-section-label">attributes</div>
+    <div class="cls-row">- brand : string</div>
+    <div class="cls-row">- minPrice : double</div>
+    <div class="cls-row">- maxPrice : double</div>
+    <div class="cls-row">- minYear : int</div>
+    <div class="cls-row">- maxYear : int</div>
+    <div class="cls-row">- maxMileage : int</div>
+    <div class="cls-row const-r">- defaultBrand : const string* const</div>
+  </div>
+  <div class="cls-section">
+    <div class="cls-section-label">methods</div>
+    <div class="cls-row public-r">+ display() : void</div>
+    <div class="cls-row public-r">+ matches(Listing) : bool</div>
+    <div class="cls-row public-r">+ reset() : void</div>
+    <div class="cls-row public-r">+ isDefault() : bool</div>
+  </div>
+</div>
+
+<!-- 12. Marketplace -->
+<div class="cls" id="c-market" style="left:290px; top:780px; width:235px;">
+  <div class="cls-top" style="background:linear-gradient(135deg,#1a3a00,#2e7d32)">
+    <div class="cls-stereotype">«controller»</div>
+    <div class="cls-name">Marketplace</div>
+  </div>
+  <div class="cls-section">
+    <div class="cls-section-label">attributes</div>
+    <div class="cls-row comp-r">◆ listings[100] : Listing</div>
+    <div class="cls-row comp-r">◆ messages[200] : Message</div>
+    <div class="cls-row">- listingCount : int</div>
+    <div class="cls-row">- messageCount : int</div>
+    <div class="cls-row">- version : string</div>
+    <div class="cls-row const-r">- PLATFORM_NAME {const}</div>
+    <div class="cls-row static-r">~ totalListingsCreated {static}</div>
+    <div class="cls-row static-r">~ totalMessagesCreated {static}</div>
+  </div>
+  <div class="cls-section">
+    <div class="cls-section-label">methods</div>
+    <div class="cls-row public-r">+ addListing(...) : int</div>
+    <div class="cls-row public-r">+ updateListingDescription(...) : bool</div>
+    <div class="cls-row public-r">+ deleteListing(int, Admin) : bool</div>
+    <div class="cls-row public-r">+ approveListing(int, Admin) : bool</div>
+    <div class="cls-row public-r">+ searchListings(SearchFilter) : void</div>
+    <div class="cls-row public-r">+ sendMessage(Buyer, Seller,...) : void</div>
+    <div class="cls-row public-r">+ displayStats() : void</div>
+    <div class="cls-row static-r">+ getTotalListingsCreated() {static}</div>
+  </div>
+</div>
+
+</div><!-- /diagram -->
+</div><!-- /canvas-wrap -->
+
+<!-- Relationships section -->
+<div class="section-heading-wrap">
+  <div class="section-heading">Relationships</div>
+</div>
+<div class="rel-panel">
+
+  <div class="rel-card" style="border-color:#ef5350;">
+    <h3 style="color:#ef5350;">◆ Composition (owns — strong lifecycle)</h3>
+    <div class="rel-entry"><b>User ◆── Address</b><br>Address destroyed when User is destroyed. Embedded by value.</div>
+    <div class="rel-entry"><b>Vehicle ◆── CarFeatures</b><br>Features are part of the Vehicle; no Vehicle = no Features.</div>
+    <div class="rel-entry"><b>Listing ◆── Car</b><br>Car record lives inside Listing. Deleted together.</div>
+    <div class="rel-entry"><b>Marketplace ◆── Listing[]</b><br>All listings owned and managed by Marketplace.</div>
+    <div class="rel-entry"><b>Marketplace ◆── Message[]</b><br>All messages stored inside Marketplace array.</div>
+  </div>
+
+  <div class="rel-card" style="border-color:#ab47bc;">
+    <h3 style="color:#ab47bc;">◇ Aggregation (uses — weak lifecycle)</h3>
+    <div class="rel-entry"><b>Listing ◇── User* (Seller)</b><br>Listing holds a pointer. Deleting a Listing does NOT delete the Seller.</div>
+    <div class="rel-entry"><b>Message ◇── User (via IDs)</b><br>Stores senderID/receiverID only. Users live independently.</div>
+    <div class="rel-entry"><b>Buyer ◇── Message[] (inbox)</b><br>Buyer holds copies of Messages; originals in Marketplace are independent.</div>
+  </div>
+
+  <div class="rel-card" style="border-color:#29b6f6;">
+    <h3 style="color:#29b6f6;">▷ Inheritance (is-a)</h3>
+    <div class="rel-entry"><b>Buyer</b> extends <b>User</b></div>
+    <div class="rel-entry"><b>Seller</b> extends <b>User</b></div>
+    <div class="rel-entry"><b>Admin</b> extends <b>User</b></div>
+    <div class="rel-entry"><b>Car</b> extends <b>Vehicle</b></div>
+    <div class="rel-entry">All four override pure virtual methods from their base class (polymorphism).</div>
+  </div>
+
+  <div class="rel-card" style="border-color:#ffa726;">
+    <h3 style="color:#ffa726;">↔ Dependencies / Associations</h3>
+    <div class="rel-entry"><b>Marketplace</b> uses <b>Admin</b> to approve/remove Listings</div>
+    <div class="rel-entry"><b>Marketplace</b> uses <b>SearchFilter</b> to query Listings</div>
+    <div class="rel-entry"><b>Marketplace</b> routes messages between <b>Buyer</b> and <b>Seller</b></div>
+    <div class="rel-entry"><b>Admin</b> calls methods directly on <b>Listing</b></div>
+  </div>
+
+</div>
+
+<script>
+// Draw arrows between class boxes using SVG
+// Each arrow: { from, to, type, label, fromAnchor, toAnchor }
+// types: 'inherit', 'compose', 'aggregate', 'depend'
+
+const arrowDefs = [
+  // Inheritance arrows
+  { from:'c-buyer',   to:'c-user',    type:'inherit',   fromAnchor:'top',   toAnchor:'bottom' },
+  { from:'c-seller',  to:'c-user',    type:'inherit',   fromAnchor:'top',   toAnchor:'bottom' },
+  { from:'c-admin',   to:'c-user',    type:'inherit',   fromAnchor:'top',   toAnchor:'bottom' },
+  { from:'c-car',     to:'c-vehicle', type:'inherit',   fromAnchor:'top',   toAnchor:'bottom' },
+
+  // Composition
+  { from:'c-user',    to:'c-address', type:'compose',   fromAnchor:'left',  toAnchor:'right'  },
+  { from:'c-vehicle', to:'c-features',type:'compose',   fromAnchor:'left',  toAnchor:'right'  },
+  { from:'c-listing', to:'c-car',     type:'compose',   fromAnchor:'right', toAnchor:'left'   },
+
+  // Aggregation
+  { from:'c-listing', to:'c-user',    type:'aggregate', fromAnchor:'top',   toAnchor:'bottom' },
+  { from:'c-buyer',   to:'c-message', type:'aggregate', fromAnchor:'bottom',toAnchor:'top'    },
+
+  // Dependencies
+  { from:'c-market',  to:'c-listing', type:'depend',    fromAnchor:'right', toAnchor:'left'   },
+  { from:'c-market',  to:'c-buyer',   type:'depend',    fromAnchor:'left',  toAnchor:'right'  },
+  { from:'c-filter',  to:'c-listing', type:'depend',    fromAnchor:'top',   toAnchor:'bottom' },
+];
+
+const COLORS = {
+  inherit:   '#29b6f6',
+  compose:   '#ef5350',
+  aggregate: '#ab47bc',
+  depend:    '#ffa726',
+};
+
+function getAnchorPoint(el, anchor) {
+  const diag = document.getElementById('diagram');
+  const diagRect = diag.getBoundingClientRect();
+  const rect = el.getBoundingClientRect();
+
+  const ox = rect.left - diagRect.left;
+  const oy = rect.top  - diagRect.top;
+  const w  = rect.width;
+  const h  = rect.height;
+
+  switch(anchor) {
+    case 'top':    return { x: ox + w/2, y: oy };
+    case 'bottom': return { x: ox + w/2, y: oy + h };
+    case 'left':   return { x: ox,       y: oy + h/2 };
+    case 'right':  return { x: ox + w,   y: oy + h/2 };
+  }
+}
+
+function makePath(x1,y1,x2,y2, fromAnchor, toAnchor) {
+  // Simple elbow routing
+  const mx = (x1+x2)/2;
+  const my = (y1+y2)/2;
+  if (fromAnchor === 'bottom' || fromAnchor === 'top') {
+    return `M ${x1} ${y1} C ${x1} ${my}, ${x2} ${my}, ${x2} ${y2}`;
+  }
+  return `M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`;
+}
+
+function drawArrows() {
+  const svg = document.getElementById('arrows');
+  svg.innerHTML = '';
+
+  // defs
+  const defs = document.createElementNS('http://www.w3.org/2000/svg','defs');
+
+  const markerTypes = [
+    { id:'arr-inherit',   color:'#29b6f6', shape:'triangle-open' },
+    { id:'arr-compose',   color:'#ef5350', shape:'diamond-filled' },
+    { id:'arr-aggregate', color:'#ab47bc', shape:'diamond-open'   },
+    { id:'arr-depend',    color:'#ffa726', shape:'arrow'          },
+  ];
+
+  markerTypes.forEach(m => {
+    const mk = document.createElementNS('http://www.w3.org/2000/svg','marker');
+    mk.setAttribute('id', m.id);
+    mk.setAttribute('markerWidth','10');
+    mk.setAttribute('markerHeight','10');
+    mk.setAttribute('refX','6');
+    mk.setAttribute('refY','5');
+    mk.setAttribute('orient','auto');
+
+    if (m.shape === 'triangle-open') {
+      mk.setAttribute('refX','8');
+      const poly = document.createElementNS('http://www.w3.org/2000/svg','polygon');
+      poly.setAttribute('points','0,0 8,5 0,10');
+      poly.setAttribute('fill','none');
+      poly.setAttribute('stroke', m.color);
+      poly.setAttribute('stroke-width','1.5');
+      mk.appendChild(poly);
+    } else if (m.shape === 'diamond-filled') {
+      mk.setAttribute('refX','10');
+      mk.setAttribute('markerWidth','12');
+      const poly = document.createElementNS('http://www.w3.org/2000/svg','polygon');
+      poly.setAttribute('points','0,5 4,0 10,5 4,10');
+      poly.setAttribute('fill', m.color);
+      mk.appendChild(poly);
+    } else if (m.shape === 'diamond-open') {
+      mk.setAttribute('refX','10');
+      mk.setAttribute('markerWidth','12');
+      const poly = document.createElementNS('http://www.w3.org/2000/svg','polygon');
+      poly.setAttribute('points','0,5 4,0 10,5 4,10');
+      poly.setAttribute('fill','#0d1117');
+      poly.setAttribute('stroke', m.color);
+      poly.setAttribute('stroke-width','1.5');
+      mk.appendChild(poly);
+    } else {
+      const poly = document.createElementNS('http://www.w3.org/2000/svg','polygon');
+      poly.setAttribute('points','0,0 8,4 0,8');
+      poly.setAttribute('fill', m.color);
+      mk.appendChild(poly);
+    }
+    defs.appendChild(mk);
+  });
+  svg.appendChild(defs);
+
+  arrowDefs.forEach(a => {
+    const fromEl = document.getElementById(a.from);
+    const toEl   = document.getElementById(a.to);
+    if (!fromEl || !toEl) return;
+
+    const p1 = getAnchorPoint(fromEl, a.fromAnchor);
+    const p2 = getAnchorPoint(toEl,   a.toAnchor);
+
+    const path = document.createElementNS('http://www.w3.org/2000/svg','path');
+    path.setAttribute('d', makePath(p1.x,p1.y,p2.x,p2.y, a.fromAnchor, a.toAnchor));
+    path.setAttribute('fill','none');
+    path.setAttribute('stroke', COLORS[a.type]);
+    path.setAttribute('stroke-width', a.type === 'inherit' ? '2' : '1.5');
+
+    if (a.type === 'depend') {
+      path.setAttribute('stroke-dasharray','5,4');
+    }
+
+    const markerMap = {
+      inherit:   'arr-inherit',
+      compose:   'arr-compose',
+      aggregate: 'arr-aggregate',
+      depend:    'arr-depend',
+    };
+    path.setAttribute('marker-end', `url(#${markerMap[a.type]})`);
+    svg.appendChild(path);
+  });
+}
+
+// Run after layout
+window.addEventListener('load', () => {
+  drawArrows();
+  window.addEventListener('resize', drawArrows);
+});
+</script>
+</body>
+</html>
